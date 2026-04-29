@@ -1,0 +1,28 @@
+# --- CONFIGURATION ---
+$Source = "C:\Users\Guillaume\Documents\Projets"
+$Destination = "D:\Sauvegardes"
+$Date = Get-Date -Format "yyyy-MM-dd_HHmm"
+$ArchiveName = "Backup_$Date.zip"
+$ArchiveFull = Join-Path $Destination $ArchiveName
+
+# Créer le dossier destination s'il n'existe pas
+if (!(Test-Path $Destination)) { New-Item -ItemType Directory -Path $Destination }
+
+# --- EXÉCUTION ---
+Write-Host "Début de la sauvegarde..." -ForegroundColor Cyan
+
+# Compression des données vers la destination
+Compress-Archive -Path $Source -DestinationPath $ArchiveFull -ErrorAction SilentlyContinue
+
+# Vérification du succès
+if (Test-Path $ArchiveFull) {
+    Write-Host "Sauvegarde réussie : $ArchiveName" -ForegroundColor Green
+} else {
+    Write-Host "Erreur lors de la sauvegarde" -ForegroundColor Red
+}
+
+# --- NETTOYAGE ---
+# Supprime les sauvegardes de plus de 30 jours pour ne pas saturer le disque
+Get-ChildItem $Destination -Filter "*.zip" | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item
+
+Write-Host "Nettoyage terminé." -ForegroundColor Cyan
